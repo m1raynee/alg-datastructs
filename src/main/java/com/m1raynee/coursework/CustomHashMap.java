@@ -15,24 +15,22 @@ public class CustomHashMap<V> implements Iterable<MapEntry<V>> {
     private final ProbeStrategy probeStrategy;
 
     private long totalProbes;
-    private boolean usePrimes;
 
     @SuppressWarnings("unchecked")
-    public CustomHashMap(ProbeStrategy strategy, int initialCapacity, Boolean usePrimes) {
+    public CustomHashMap(ProbeStrategy strategy, int initialCapacity, double loadFactorThreshold) {
         if (initialCapacity <= 0) {
             initialCapacity = 16;
         }
 
         this.probeStrategy = strategy;
-        this.usePrimes = (usePrimes != null) ? usePrimes : false;
 
-        this.capacity = CapacityUtils.getOptimalCapacity(initialCapacity, this.usePrimes);
+        this.capacity = CapacityUtils.getOptimalCapacity(initialCapacity);
 
         this.table = (MapEntry<V>[]) new MapEntry[capacity];
         this.size = 0;
         this.totalProbes = 0;
 
-        this.loadFactorThreshold = 0.75;
+        this.loadFactorThreshold = loadFactorThreshold;
     }
 
     private int hash(Integer key) {
@@ -43,11 +41,7 @@ public class CustomHashMap<V> implements Iterable<MapEntry<V>> {
         int initialHash = hash(key);
         int probeOffset = probeStrategy.probe(i);
 
-        if (usePrimes) {
-            return (initialHash + probeOffset) % capacity;
-        } else {
-            return (initialHash + probeOffset) & (capacity - 1);
-        }
+        return (initialHash + probeOffset) & (capacity - 1);
     }
 
     public void put(Integer key, V value) {
@@ -167,11 +161,7 @@ public class CustomHashMap<V> implements Iterable<MapEntry<V>> {
         int oldCapacity = capacity;
         MapEntry<V>[] oldTable = table;
 
-        if (usePrimes) {
-            capacity = CapacityUtils.getNextPrime(capacity * 2);
-        } else {
-            capacity *= 2;
-        }
+        capacity *= 2;
 
         table = (MapEntry<V>[]) new MapEntry[capacity];
         size = 0;

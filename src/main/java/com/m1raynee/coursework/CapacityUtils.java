@@ -48,13 +48,7 @@ public class CapacityUtils {
      * Выбирает оптимальную емкость в зависимости от стратегии пробирования.
      * Квадратичное пробирование оптимально работает с простым числом.
      */
-    public static int getOptimalCapacity(int n, boolean usePrimes) {
-        if (usePrimes) {
-            // Для Quadratic Probing выбираем ближайшее простое число >= n
-            return getNextPrime(n);
-        } else {
-            // Для Linear Probing сохраняем Power of Two (для оптимизации индексации)
-            return nextPowerOfTwo(n);
-        }
+    public static int getOptimalCapacity(int n) {
+        return nextPowerOfTwo(n);
     }
 }

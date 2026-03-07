@@ -1,10 +1,12 @@
 package com.m1raynee.coursework;
 
+import java.util.HashSet;
 import java.util.Random;
+import java.util.Set;
 
 public class PerformanceAnalyzer {
 
-    private static final int NUM_KEYS = 50000;
+    private static final int NUM_KEYS = 49000;
     private static final int MAX_KEY_VALUE = 200000;
 
     public static void analyze() {
@@ -13,27 +15,36 @@ public class PerformanceAnalyzer {
         System.out.printf("Максимальное значение ключа: %d\n\n", MAX_KEY_VALUE);
 
         Random rand = new Random();
-        Integer[] keys = new Integer[NUM_KEYS];
-        String[] values = new String[NUM_KEYS];
-        for (int i = 0; i < NUM_KEYS; i++) {
-            keys[i] = rand.nextInt(MAX_KEY_VALUE) + 1;
-            values[i] = "Value_" + keys[i];
+        Set<Integer> k = new HashSet<>();
+        while (k.size() < NUM_KEYS) {
+            k.add(rand.nextInt(MAX_KEY_VALUE) + 1);
         }
 
-        System.out.println("------------------------------------------------------------------");
+        Integer[] keys = new Integer[NUM_KEYS];
+        String[] values = new String[NUM_KEYS];
+        int count = 0;
+        for (Integer i : k) {
+            keys[count] = i;
+            values[count] = "Value_" + i;
+            count++;
+        }
+        for (int i = 0; i < NUM_KEYS; i++) {
+        }
+
+        System.out.println("-".repeat(60));
         testStrategy("Линейное пробирование (Емкость = 2^k, LF=0.75)",
-                i -> i, false, keys,
-                values);
-        System.out.println("------------------------------------------------------------------");
-        testStrategy("Квадратичное пробирование (Емкость = Простое число, LF=0.75)",
-                i -> i * i, true, keys,
-                values);
-        System.out.println("------------------------------------------------------------------");
+                i -> i, keys,
+                values, 0.75);
+        System.out.println("-".repeat(60));
+        testStrategy("Квадратичное пробирование",
+                i -> i / 2 + i * i / 2, keys,
+                values, 0.75);
+        System.out.println("-".repeat(60));
     }
 
-    private static void testStrategy(String name, ProbeStrategy strategy, boolean usePrimes, Integer[] keys,
-            String[] values) {
-        CustomHashMap<String> map = new CustomHashMap<>(strategy, 16, usePrimes);
+    private static void testStrategy(String name, ProbeStrategy strategy, Integer[] keys,
+            String[] values, double loadFactorThreshold) {
+        CustomHashMap<String> map = new CustomHashMap<>(strategy, 16, loadFactorThreshold);
 
         System.out.println("Стратегия: " + name);
         System.out.printf("Начальная емкость (M): %d\n", map.getCapacity());
